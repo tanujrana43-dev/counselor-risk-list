@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: oklch(0.98 0.006 75); font-family: 'Manrope', sans-serif; }
+  a { color: oklch(0.55 0.14 40); }
+  a:hover { color: oklch(0.48 0.15 40); }
+  ::placeholder { color: oklch(0.6 0.01 60); }
+  select, input { font-family: 'Manrope', sans-serif; }
+</style>
+</helmet>
+
+<div style="display:flex; min-height:100vh; color: oklch(0.22 0.012 60);">
+
+  <div style="width:224px; flex-shrink:0; background: oklch(0.23 0.016 50); display:flex; flex-direction:column; padding:20px 14px; box-sizing:border-box; position:sticky; top:0; height:100vh;">
+    <div style="display:flex; align-items:center; gap:8px; padding:6px 10px 22px 10px;">
+      <div style="width:26px; height:26px; border-radius:7px; background: oklch(0.62 0.14 40);"></div>
+      <div style="color: oklch(0.97 0.005 70); font-weight:800; font-size:17px; letter-spacing:-0.01em;">Meritto</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2px;">
+      <div style="padding:9px 12px; border-radius:8px; color: oklch(0.75 0.01 60); font-size:13.5px; font-weight:600;">Dashboard</div>
+      <div style="padding:9px 12px; border-radius:8px; background: oklch(0.62 0.14 40 / 0.16); color: oklch(0.85 0.05 45); font-size:13.5px; font-weight:700;">Leads</div>
+      <div style="padding:9px 12px; border-radius:8px; color: oklch(0.75 0.01 60); font-size:13.5px; font-weight:600;">Tasks</div>
+      <div style="padding:9px 12px; border-radius:8px; color: oklch(0.75 0.01 60); font-size:13.5px; font-weight:600;">Reports</div>
+      <div style="padding:9px 12px; border-radius:8px; color: oklch(0.75 0.01 60); font-size:13.5px; font-weight:600;">Settings</div>
+    </div>
+    <div style="margin-top:auto; padding-top:16px; border-top:1px solid oklch(0.34 0.015 50);">
+      <a href="Manager Rollup.dc.html" style="color: oklch(0.72 0.03 60); font-size:12.5px; font-weight:600; text-decoration:none;">Switch to Manager view →</a>
+    </div>
+  </div>
+
+  <div style="flex:1; display:flex; flex-direction:column; min-width:0;">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:18px 28px; border-bottom:1px solid oklch(0.9 0.008 70); background: oklch(0.995 0.004 75);">
+      <div>
+        <div style="font-size:20px; font-weight:800; letter-spacing:-0.01em;">My Leads</div>
+        <div style="font-size:12.5px; color: oklch(0.5 0.01 60); margin-top:2px;">{{ totalCount }} leads · {{ atRiskCount }} flagged at risk</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:32px; height:32px; border-radius:50%; background: oklch(0.62 0.14 40); color:white; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;">AS</div>
+        <div style="font-size:13.5px; font-weight:600;">Aditi Sharma</div>
+      </div>
+    </div>
+
+    <div style="padding:16px 28px 0 28px;">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <input type="text" placeholder="Search leads..." value="{{ search }}" onChange="{{ onSearch }}" style="flex:1; min-width:180px; padding:8px 12px; border-radius:8px; border:1px solid oklch(0.87 0.008 70); background:white; font-size:13.5px; outline:none;" />
+        <select value="{{ programFilter }}" onChange="{{ onProgramChange }}" style="padding:8px 10px; border-radius:8px; border:1px solid oklch(0.87 0.008 70); background:white; font-size:13.5px; color: oklch(0.3 0.01 60);">
+          <option value="all">All programs</option>
+          <sc-for list="{{ programs }}" as="p" hint-placeholder-count="3">
+            <option value="{{ p }}">{{ p }}</option>
+          </sc-for>
+        </select>
+        <select value="{{ stageFilter }}" onChange="{{ onStageChange }}" style="padding:8px 10px; border-radius:8px; border:1px solid oklch(0.87 0.008 70); background:white; font-size:13.5px; color: oklch(0.3 0.01 60);">
+          <option value="all">All stages</option>
+          <sc-for list="{{ stages }}" as="s" hint-placeholder-count="3">
+            <option value="{{ s }}">{{ s }}</option>
+          </sc-for>
+        </select>
+        <select value="{{ riskFilter }}" onChange="{{ onRiskFilterChange }}" style="padding:8px 10px; border-radius:8px; border:1px solid oklch(0.87 0.008 70); background:white; font-size:13.5px; color: oklch(0.3 0.01 60);">
+          <option value="all">All leads</option>
+          <option value="atrisk">At-risk only</option>
+        </select>
+        <button onClick="{{ toggleSortRisk }}" style="{{ sortButtonStyle }}">
+          Risk level first {{ sortArrow }}
+        </button>
+      </div>
+      <div style="font-size:11.5px; color: oklch(0.55 0.01 60); margin-top:8px;">Alerts clear automatically once a lead's status changes to enrolled or withdrawn.</div>
+    </div>
+
+    <div style="padding:14px 28px 28px 28px; flex:1;">
+      <div style="background:white; border:1px solid oklch(0.9 0.008 70); border-radius:12px; overflow:hidden;">
+        <div style="display:grid; grid-template-columns: 28px 1.6fr 1fr 1fr 1fr 1.8fr; gap:0; padding:10px 16px; background: oklch(0.965 0.008 70); border-bottom:1px solid oklch(0.9 0.008 70); font-size:11.5px; font-weight:700; color: oklch(0.48 0.01 60); text-transform:uppercase; letter-spacing:0.03em;">
+          <div></div>
+          <div>Lead</div>
+          <div>Program</div>
+          <div>Stage</div>
+          <div>Last Activity</div>
+          <div>Risk Alert</div>
+        </div>
+
+        <sc-for list="{{ rows }}" as="lead" hint-placeholder-count="6">
+          <div style="display:grid; grid-template-columns: 28px 1.6fr 1fr 1fr 1fr 1.8fr; gap:0; padding:12px 16px; border-bottom:1px solid oklch(0.94 0.006 70); align-items:start; position:relative;" style-hover="background: oklch(0.985 0.005 70);">
+            <input type="checkbox" style="margin-top:3px;" />
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">{{ lead.name }}</div>
+              <div style="font-size:12px; color: oklch(0.52 0.01 60); margin-top:1px;">{{ lead.phone }}</div>
+            </div>
+            <div style="font-size:13px; color: oklch(0.32 0.01 60); padding-top:2px;">{{ lead.program }}</div>
+            <div style="padding-top:2px;">
+              <span style="display:inline-block; padding:3px 9px; border-radius:6px; background: oklch(0.94 0.006 70); border:1px solid oklch(0.88 0.008 70); font-size:12px; font-weight:600; color: oklch(0.38 0.01 60);">{{ lead.stage }}</span>
+            </div>
+            <div style="font-size:12.5px; color: oklch(0.48 0.01 60); padding-top:3px;">{{ lead.lastActivity }}</div>
+            <div>
+              <sc-if value="{{ lead.riskReason }}" hint-placeholder-val="{{ true }}">
+                <div>
+                  <div style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background: oklch(0.94 0.035 40); border:1px solid oklch(0.85 0.06 40); font-size:12px; font-weight:700; color: oklch(0.42 0.11 35);">
+                    <span style="width:6px; height:6px; border-radius:50%; background: oklch(0.55 0.16 35); flex-shrink:0;"></span>
+                    {{ lead.riskReason }}
+                  </div>
+                  <div style="display:flex; gap:12px; margin-top:6px;">
+                    <button onClick="{{ lead.onMarkHandled }}" style="border:none; background:none; padding:0; font-size:12px; font-weight:700; color: oklch(0.4 0.01 60); cursor:pointer; text-decoration:underline; text-underline-offset:2px;">Mark handled</button>
+                    <button onClick="{{ lead.onToggleSnooze }}" style="border:none; background:none; padding:0; font-size:12px; font-weight:700; color: oklch(0.4 0.01 60); cursor:pointer; text-decoration:underline; text-underline-offset:2px;">Snooze</button>
+                  </div>
+                  <sc-if value="{{ lead.snoozeOpen }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute; margin-top:6px; z-index:5; background:white; border:1px solid oklch(0.88 0.008 70); border-radius:9px; box-shadow: 0 6px 18px oklch(0.2 0.01 60 / 0.14); padding:6px; display:flex; gap:4px;">
+                      <button onClick="{{ lead.onSnooze1 }}" style="border:1px solid oklch(0.88 0.008 70); background:white; border-radius:6px; padding:5px 9px; font-size:12px; font-weight:600; cursor:pointer;">1 day</button>
+                      <button onClick="{{ lead.onSnooze3 }}" style="border:1px solid oklch(0.88 0.008 70); background:white; border-radius:6px; padding:5px 9px; font-size:12px; font-weight:600; cursor:pointer;">3 days</button>
+                      <button onClick="{{ lead.onSnooze7 }}" style="border:1px solid oklch(0.88 0.008 70); background:white; border-radius:6px; padding:5px 9px; font-size:12px; font-weight:600; cursor:pointer;">7 days</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ lead.noRisk }}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12.5px; color: oklch(0.62 0.01 60);">—</span>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+
+        <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:36px; text-align:center; color: oklch(0.55 0.01 60); font-size:13.5px;">No leads match these filters.</div>
+        </sc-if>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; font-size:12.5px; color: oklch(0.52 0.01 60);">
+          <div>Showing {{ rows.length }} of {{ totalCount }} leads</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; bottom:24px; right:28px; background: oklch(0.23 0.016 50); color:white; padding:12px 18px; border-radius:10px; font-size:13px; font-weight:600; box-shadow: 0 8px 24px oklch(0.2 0.01 60 / 0.25);">
+      {{ toast }}
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    leads: [],
+    search: "",
+    programFilter: "all",
+    stageFilter: "all",
+    riskFilter: "all",
+    sortByRisk: false,
+    snoozeOpenId: null,
+    toast: null,
+    programs: [],
+    stages: []
+  };
+
+  async componentDidMount() {
+    const mod = await import('./lead-data.js');
+    this.setState({
+      leads: mod.getAditiLeads(),
+      programs: mod.PROGRAMS,
+      stages: mod.STAGES
+    });
+  }
+
+  showToast(msg) {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.setState({ toast: msg });
+    this.toastTimer = setTimeout(() => this.setState({ toast: null }), 2800);
+  }
+
+  markHandled(id) {
+    this.setState(s => ({
+      leads: s.leads.map(l => l.id === id ? { ...l, riskReason: null } : l),
+      snoozeOpenId: s.snoozeOpenId === id ? null : s.snoozeOpenId
+    }));
+    this.showToast("Alert marked as handled");
+  }
+
+  toggleSnooze(id) {
+    this.setState(s => ({ snoozeOpenId: s.snoozeOpenId === id ? null : id }));
+  }
+
+  snooze(id, days) {
+    this.setState(s => ({
+      leads: s.leads.map(l => l.id === id ? { ...l, riskReason: null } : l),
+      snoozeOpenId: null
+    }));
+    this.showToast(`Snoozed for ${days} day${days > 1 ? "s" : ""}`);
+  }
+
+  renderVals() {
+    const s = this.state;
+    let rows = s.leads.filter(l => {
+      if (s.search && !l.name.toLowerCase().includes(s.search.toLowerCase())) return false;
+      if (s.programFilter !== "all" && l.program !== s.programFilter) return false;
+      if (s.stageFilter !== "all" && l.stage !== s.stageFilter) return false;
+      if (s.riskFilter === "atrisk" && !l.riskReason) return false;
+      return true;
+    });
+    if (s.sortByRisk) {
+      rows = rows.map((l, i) => ({ l, i })).sort((a, b) => {
+        const ar = a.l.riskReason ? 0 : 1, br = b.l.riskReason ? 0 : 1;
+        return ar !== br ? ar - br : a.i - b.i;
+      }).map(x => x.l);
+    }
+    rows = rows.map(l => ({
+      ...l,
+      noRisk: !l.riskReason,
+      snoozeOpen: s.snoozeOpenId === l.id,
+      onMarkHandled: () => this.markHandled(l.id),
+      onToggleSnooze: () => this.toggleSnooze(l.id),
+      onSnooze1: () => this.snooze(l.id, 1),
+      onSnooze3: () => this.snooze(l.id, 3),
+      onSnooze7: () => this.snooze(l.id, 7)
+    }));
+
+    return {
+      rows,
+      totalCount: s.leads.length,
+      atRiskCount: s.leads.filter(l => l.riskReason).length,
+      noResults: rows.length === 0,
+      search: s.search,
+      onSearch: e => this.setState({ search: e.target.value }),
+      programFilter: s.programFilter,
+      onProgramChange: e => this.setState({ programFilter: e.target.value }),
+      stageFilter: s.stageFilter,
+      onStageChange: e => this.setState({ stageFilter: e.target.value }),
+      riskFilter: s.riskFilter,
+      onRiskFilterChange: e => this.setState({ riskFilter: e.target.value }),
+      programs: s.programs,
+      stages: s.stages,
+      toggleSortRisk: () => this.setState(st => ({ sortByRisk: !st.sortByRisk })),
+      sortArrow: s.sortByRisk ? "↑" : "",
+      sortButtonStyle: s.sortByRisk
+        ? "padding:8px 12px; border-radius:8px; border:1px solid oklch(0.62 0.14 40); background: oklch(0.94 0.035 40); font-size:13px; font-weight:700; color: oklch(0.42 0.11 35); cursor:pointer;"
+        : "padding:8px 12px; border-radius:8px; border:1px solid oklch(0.87 0.008 70); background:white; font-size:13px; font-weight:600; color: oklch(0.35 0.01 60); cursor:pointer;",
+      toast: s.toast
+    };
+  }
+}
+
+</script>
+</body>
+</html>
